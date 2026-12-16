@@ -460,7 +460,7 @@ ${sb===0?`<div><h3 style="font-size:20px;margin-bottom:8px">Shopping list</h3><d
     if(S.ph==='thread'&&!full){
       say=`Row ${i+1} ${side}: thread ${S.hide?`the ${r.length} bead${r.length>1?'s':''} from your book`:runs(r)} onto the <b>left end</b>.`;
     }else if(S.ph==='thread'){
-      say=`Push the <b>right end</b> through the same beads from the right. Only that end moves.`;btn=`<button class="go" data-a="push">Push the right end through</button>`;
+      say=`Push the <b>right end</b> through the beads on the <b>left end</b>. Only that end moves.`;btn=`<button class="go" data-a="push">Push the right end through</button>`;
     }else if(S.ph==='pushed'&&side==='front'){
       say=`Pull both ends to slide the row up snug, not tight. The ends swap sides.`;btn=`<button class="go" data-a="pull">Pull snug</button>`;
     }else if(S.ph==='pushed'){
@@ -505,13 +505,13 @@ const A={
     const c=byNo(S.no),{i,side,r}=rowAt(c,S.step),k=S.got.length;
     if(S.ph!=='thread'||k>=r.length)return;
     if(r[k]===b){S.got.push(b);S.flash='';fx='bead';render();
-      if(S.got.length===r.length)say('Row threaded! Now push the right end through.');
+      if(S.got.length===r.length)say('Row threaded! Now push the right end through the beads on the left end.');
       else say(`Good! Bead ${k+2} next.`);
     }else{wrong=k;S.flash='';render();
       say(S.hide?`Not quite. Look at bead ${k+1} of Row ${i+1} ${side} in your book.`:`Not quite. Bead ${k+1} is ${NAME[r[k]]} (${r[k]}). You tapped ${NAME[b]}.`,true);}
   },
   undo(){S.got.pop();render()},
-  fill(){const c=byNo(S.no);S.got=rowAt(c,S.step).r.slice();render();say('Filled in. Now push the right end through.')},
+  fill(){const c=byNo(S.no);S.got=rowAt(c,S.step).r.slice();render();say('Filled in. Now push the right end through the beads on the left end.')},
   push(){S.ph='pushed';fx='push';render()},
   pull(){const c=byNo(S.no),{i,side}=rowAt(c,S.step);
     if(side==='front'){fx='pull';S.flash=`Row ${i+1} front is done. The ends have swapped sides. Now make Row ${i+1} back on the end that is on your left.`;A.next2();}

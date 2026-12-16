@@ -535,6 +535,13 @@ function start(d){
   const saved=d&&d.v?d:load();
   if(saved&&saved.v&&byNo(saved.no))S={...S,...saved,done:saved.done||{}};
   if(S.v==='done'){S.v='menu';S.step=0;}
+  let q=null;try{const u=new URLSearchParams(location.search);q=u.get('charm')||u.get('c');}catch(e){}
+  if(q&&byNo(+q)){
+    const same=S.v==='build'&&S.no===+q;
+    try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
+    if(same)render();else A.open(+q);
+    return;
+  }
   render();
 }
 window.claude?.hot?.snapshot?.(()=>S);

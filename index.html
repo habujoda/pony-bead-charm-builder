@@ -124,9 +124,6 @@ ol.fin li.ok::after{content:" ✓";color:var(--mintd,#2f9b78)}
 @keyframes pop{from{transform:translateY(46px);opacity:.5}}
 @keyframes tk{from{transform:translate(-7px,40px)}}
 @media(max-width:860px){.build{grid-template-columns:minmax(0,1fr)}.stage{top:0;z-index:2;border-radius:0 0 24px 24px;margin-inline:calc(-1*max(16px,4vw));box-shadow:0 6px 12px -8px rgba(0,0,0,.25)}.stage svg{max-height:44vh}.build{padding-top:0}.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero .art{max-width:330px}}
-.help{background:var(--mint);border:2px solid var(--line);border-radius:20px;padding:14px 16px;font-size:18px;line-height:1.45}
-.help h3{margin:0 0 6px;font-size:20px}
-.help ol{margin:0 0 10px;padding-left:24px}.help li{margin:4px 0}
 .downarrow{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:5;display:none;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;background:var(--pink);color:#fff;font-weight:800;font-size:17px;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.25);animation:bob 1.1s ease-in-out infinite;pointer-events:none}
 @keyframes bob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,8px)}}
 @media(max-width:860px){.downarrow{display:inline-flex}}
@@ -394,7 +391,7 @@ function thumb(c){
 }
 
 /* ---------- state ---------- */
-let S={v:'menu',no:2,step:0,sub:0,ph:'thread',got:[],hide:false,flip:false,chk:false,done:{},flash:'',help:true};
+let S={v:'menu',no:2,step:0,sub:0,ph:'thread',got:[],hide:false,flip:false,chk:false,done:{},flash:''};
 let scrolled=false;
 let fx='',wrong=-1,cap='';
 const KEY='pony-bead-charm-builder-v1';
@@ -493,7 +490,7 @@ ${chartTable(c)}`;
   const pct=done?100:Math.round(100*S.step/(T-1));
   app.innerHTML=`<header class="top"><div class="wrap"><button class="chip" data-a="menu">All charms</button><div><h1>${c.name}</h1><div class="meta">No. ${pad(c.no)} · ${c.level} · chart on page ${c.cp}, steps on page ${c.sp}</div></div>
 <div class="acts" style="margin-left:auto"><button class="chip" data-a="flip" aria-pressed="${S.flip}">Turn it around</button><button class="chip" data-a="restart" id="restart">Start over</button></div><div class="bar"><i style="width:${pct}%"></i></div></div></header>
-<div class="wrap build"><div class="stage">${!done&&S.step===0&&(S.sub||0)<3?setupScene(c,S.sub||0,fx):stage({c,h,cur,fin:!done&&S.step===T-1?(S.sub||0):null,done,flip:S.flip,fx,hide:S.hide,tape:!(S.step===0&&S.sub===3),hl:S.step===0?(S.sub===3?'ring':S.sub===4?'tape':''):''})}<p class="cap" id="msg" aria-live="polite">${S.flip?'You are looking at the back of the charm.':cap||'The newest row glows. Back rows peek out behind the front rows.'}</p></div><div class="panel">${S.help!==false&&!done?`<div class="help" id="help"><h3>How to use this page</h3><ol><li>The steps for your charm are below the picture. <b>Scroll down</b> to read each one.</li><li>When you finish a step, tap the <b>big pink button</b>. On a bead row, tap the bead colors in order.</li><li>Made a mistake? Tap <b>Back a step</b> or <b>Undo</b>.</li></ol><button class="chip" data-a="gotit">Got it, hide this</button></div>`:''}${panel}</div></div>${scrolled?'':'<div class="downarrow" id="downarrow" aria-hidden="true">&#8595; Scroll down</div>'}`;
+<div class="wrap build"><div class="stage">${!done&&S.step===0&&(S.sub||0)<3?setupScene(c,S.sub||0,fx):stage({c,h,cur,fin:!done&&S.step===T-1?(S.sub||0):null,done,flip:S.flip,fx,hide:S.hide,tape:!(S.step===0&&S.sub===3),hl:S.step===0?(S.sub===3?'ring':S.sub===4?'tape':''):''})}<p class="cap" id="msg" aria-live="polite">${S.flip?'You are looking at the back of the charm.':cap||'The newest row glows. Back rows peek out behind the front rows.'}</p></div><div class="panel">${panel}</div></div>${scrolled?'':'<div class="downarrow" id="downarrow" aria-hidden="true">&#8595; Scroll down</div>'}`;
   fx='';wrong=-1;cap='';
 }
 function render(){(S.v==='menu'?menu:build)();save();}
@@ -528,7 +525,6 @@ const A={
   next2(){S.step++;S.sub=0;S.ph='thread';S.got=[];S.chk=false;render()},
   finish(){if((S.sub||0)<3){S.sub=(S.sub||0)+1;fx='fin';S.flash='';render();return}S.done[S.no]=true;S.v='done';S.flash='';render();scrollTo(0,0)},
   flip(){S.flip=!S.flip;render()},
-  gotit(){S.help=false;render()},
   chk(){S.chk=!S.chk;render()},
   hide(){S.hide=!S.hide;render()},
   restart(){if(Date.now()-restartArmed<4000){A.open(S.no)}else{restartArmed=Date.now();const b=document.getElementById('restart');if(b)b.textContent='Tap again to start over'}}

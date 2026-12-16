@@ -353,10 +353,10 @@ function setupScene(c,sub,fx){
   const n=c.front.length,H=TOP+n*RH+160;
   let s=`<svg viewBox="-20 0 360 ${H}" role="img" aria-label="Getting ready for the ${c.name}">`;
   if(sub===0){
-    s+=ringAt(40,52)+label(40,96,'key ring','middle');
-    s+=`<circle cx="140" cy="52" r="20" fill="#FFE98A" stroke="#E2C455" stroke-width="2"/><circle cx="140" cy="52" r="9" fill="#FFF8EE" stroke="#E2C455"/>`+label(140,96,'tape','middle');
-    for(let k=0;k<3;k++)s+=`<ellipse cx="250" cy="${52-k*4}" rx="${34-k*7}" ry="${16-k*3}" fill="none" stroke="${k%2?PINK:BLUE}" stroke-width="4"/>`;
-    s+=label(250,96,c.cord+' of cord','middle');
+    s+=ringAt(20,52)+label(20,96,'key ring','middle');
+    s+=`<circle cx="115" cy="52" r="20" fill="#FFE98A" stroke="#E2C455" stroke-width="2"/><circle cx="115" cy="52" r="9" fill="#FFF8EE" stroke="#E2C455"/>`+label(115,96,'masking tape','middle');
+    for(let k=0;k<3;k++)s+=`<ellipse cx="258" cy="${52-k*4}" rx="${34-k*7}" ry="${16-k*3}" fill="none" stroke="${k%2?PINK:BLUE}" stroke-width="4"/>`;
+    s+=label(258,96,c.cord+' of cord','middle');
     c.cols.forEach((b,k)=>{const x=k%2?170:0,y=124+Math.floor(k/2)*46;s+=`<g${fx==='setup'?` class="fade" style="animation-delay:${k*.08}s"`:''}>`+bead(b,x+9,y-5,false)+bead(b,x,y,false)+`</g>`+label(x+48,y+22,`${c.counts[b]} ${NAME[b].toLowerCase()} (${b})`,'start');});
   }else if(sub===1){
     const y=170;
@@ -434,11 +434,11 @@ function build(){
   }else if(S.step===0){
     const sb=S.sub||0;
     const SET=[
-      ['Get your things',`You need ${c.cord} of cord, a key ring, tape and ${c.total} beads: ${c.cols.map(b=>`${c.counts[b]} ${NAME[b].toLowerCase()} (${b})`).join(', ')}.`,'I have everything','Here is everything you need for this charm.'],
+      ['Get your things',`You need ${c.cord} of cord, a key ring, masking tape and ${c.total} beads: ${c.cols.map(b=>`${c.counts[b]} ${NAME[b].toLowerCase()} (${b})`).join(', ')}.`,'I have everything','Here is everything you need for this charm.'],
       ['Cut your cord',`Cut ${c.cord} of cord.`,'I cut my cord','In the pictures one half of the cord is blue and the other half is pink. Yours can be any color.'],
       ['Fold it in half','Fold your cord in half.','I folded it','Hold the two ends together. The fold is the middle of the cord.'],
       ['Loop it on','Loop it onto the key ring.','It is on the ring','The fold goes through the ring, then both ends go through the fold. Pull it snug.'],
-      ['Tape it down','Tape the ring to the table so it stays put.','I taped it, start Row 1','Blue end on the left, pink end on the right. Now you are ready for Row 1.']];
+      ['Tape it down','Tape the ring to the table with masking tape so it stays put.','I taped it, start Row 1','Blue end on the left, pink end on the right. Now you are ready for Row 1.']];
     const [t,line,btn,cp]=SET[sb];cap=cp;
     panel=`${head(`Get ready ${sb+1} of 5`,'set')}<h2>${c.name}: ${t}</h2>
 ${sb===0?`<div class="facts"><div><small>Level</small><b>${c.level}</b></div><div><small>Time</small><b>${c.time}</b></div><div><small>Cord</small><b>${c.cord}</b></div><div><small>Beads</small><b>${c.total}</b></div></div>`:''}

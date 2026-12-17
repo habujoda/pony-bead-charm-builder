@@ -288,14 +288,17 @@ function stage(o){
   const cur=o.cur;
   if(fi>=0||o.done){
     const ky=ry(n-1)+BH+6,long=!o.done&&fi<2,an=o.fx==='fin'?' class="fade"':'';
-    if(!o.done&&fi>=0)s+=`<g${o.fx==='fin'&&fi===0?' class="fade"':''}><ellipse cx="${X}" cy="${ky+4}" rx="26" ry="20" fill="var(--glow)"/></g>`;
-    s+=`<path d="M${X-6} ${ry(n-1)+BH/2} Q ${X-14} ${ky} ${X} ${ky}" fill="none" stroke="#F5E6CF" stroke-width="3"/><circle cx="${X}" cy="${ky+2}" r="6" fill="#F5E6CF" stroke="#d9c3a5"/>`;
-    s+=long?`<path d="M${X-3} ${ky+7} C ${X-10} ${ky+30}, ${X-30} ${ky+50}, ${X-46} ${ky+80}" fill="none" stroke="${BLUE}" stroke-width="5" stroke-linecap="round"/><path d="M${X+3} ${ky+7} C ${X+10} ${ky+30}, ${X+30} ${ky+50}, ${X+46} ${ky+80}" fill="none" stroke="${PINK}" stroke-width="5" stroke-linecap="round"/>`
-      :`<path d="M${X-3} ${ky+7} l-5 7 M${X+3} ${ky+7} l5 7" stroke="#F5E6CF" stroke-width="3" stroke-linecap="round"/>`;
-    if(!o.done&&fi>=1)s+=`<g${fi===1?an:''}><circle cx="${X}" cy="${ky+1}" r="8" fill="#BDE7FF" opacity=".75" stroke="#7FC4EA"/><ellipse cx="${X-2}" cy="${ky-2}" rx="2.5" ry="1.8" fill="#fff"/></g>`;
-    if(!o.done&&fi===1)s+=label(X+30,ky+6,'a tiny dot of glue','start');
-    if(!o.done&&fi===0)s+=label(X+30,ky+6,'double knot','start');
-    if(!o.done&&fi===2)s+=`<g${an}>${scissors(X+40,ky+16)}</g>`+label(X+66,ky+20,'trim to 1/4 inch','start');
+    const lr=c.front[n-1],my=ry(n-1)+BH/2,kL=rx0(lr.length)-11,kR=rx0(lr.length)+lr.length*BW+9;
+    const knot=(x)=>`<circle cx="${x}" cy="${my}" r="6" fill="#F5E6CF" stroke="#d9c3a5"/><path d="M${x-4} ${my-2} q4 4 8 0" fill="none" stroke="#d9c3a5" stroke-width="1.2"/>`;
+    if(!o.done&&fi>=0)s+=`<g${o.fx==='fin'&&fi===0?' class="fade"':''}><circle cx="${kL}" cy="${my+2}" r="16" fill="var(--glow)"/><circle cx="${kR}" cy="${my+2}" r="16" fill="var(--glow)"/></g>`;
+    s+=long?`<path d="M${kL-2} ${my+5} C ${kL-6} ${my+30}, ${kL-14} ${my+50}, ${kL-22} ${my+76}" fill="none" stroke="${BLUE}" stroke-width="5" stroke-linecap="round"/><path d="M${kR+2} ${my+5} C ${kR+6} ${my+30}, ${kR+14} ${my+50}, ${kR+22} ${my+76}" fill="none" stroke="${PINK}" stroke-width="5" stroke-linecap="round"/>`
+      :`<path d="M${kL-2} ${my+5} l-3 6 M${kR+2} ${my+5} l3 6" stroke="#F5E6CF" stroke-width="3" stroke-linecap="round"/>`;
+    s+=knot(kL)+knot(kR);
+    const glue=x=>`<circle cx="${x}" cy="${my-1}" r="7" fill="#BDE7FF" opacity=".75" stroke="#7FC4EA"/><ellipse cx="${x-2}" cy="${my-3}" rx="2.2" ry="1.6" fill="#fff"/>`;
+    if(!o.done&&fi>=1)s+=`<g${fi===1?an:''}>${glue(kL)}${glue(kR)}</g>`;
+    if(!o.done&&fi===1)s+=label(X,ky+78,'a tiny dot of glue on each knot','middle');
+    if(!o.done&&fi===0)s+=label(X,ky+78,'knot each end on its own side','middle');
+    if(!o.done&&fi===2)s+=`<g${an}>${scissors(kR+16,my+14)}</g>`+label(X,ky+78,'trim each end to 1/4 inch','middle');
     if(!o.done&&fi===3)s+=label(X+56,26,'peel the tape off','start');
   }else if(!cur){
     if(nf===0){
@@ -451,8 +454,8 @@ ${sb===0?`<div><h3 style="font-size:20px;margin-bottom:8px">Shopping list</h3><d
 <p class="tip"><b>Becky's tip:</b> ${c.tip}</p>`:''}
 <div class="acts"><button class="go" data-a="next">${btn}</button>${sb>0?'<button class="chip" data-a="prev">Back a step</button>':''}</div>${chartTable(c)}`;
   }else if(S.step===T-1){
-    const sb=S.sub||0,FL=['After the last back row, tie a double knot.','Ask an adult for a tiny dot of clear glue.','Trim the ends to 1/4 inch and tuck them in.','Peel the tape off your key ring.'],FB=['I tied the knot','The glue is on','I trimmed the ends','My charm is finished'];
-    cap=['Tie the two ends together twice, right under the last row.','Let the glue dry before you trim.','Tuck the short ends in so they hide.','Peel the tape off and your charm is free!'][sb];
+    const sb=S.sub||0,FL=['After the last back row, knot each end on its own side.','Ask an adult for a tiny dot of clear glue on each knot.','Trim both ends to 1/4 inch and tuck them in.','Peel the tape off your key ring.'],FB=['I tied both knots','The glue is on','I trimmed the ends','My charm is finished'];
+    cap=['Wrap each end around the cord at its side of the last row and tie it twice, snug against the end bead.','Let the glue dry before you trim.','Tuck both short ends in so they hide.','Peel the tape off and your charm is free!'][sb];
     panel=`${head(`Finishing ${sb+1} of 4`,'set')}${flash}<h2>Finishing</h2><ol class="fin">${FL.map((l,k)=>`<li class="${k===sb?'now':k<sb?'ok':''}">${l}</li>`).join('')}</ol>
 <div class="acts"><button class="go" data-a="finish">${FB[sb]}</button><button class="chip" data-a="prev">Back a step</button></div>${chartTable(c)}`;
   }else{

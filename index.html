@@ -184,7 +184,7 @@ const D=[
 [40,'Boba Tea','Tricky','30 min','P/C*4/C*6/C CA CA CA C/C CA CR CA C/C K CA K C/C K K C/C*4','P/C*4/C*6/C CA CA CA C/C CA CA CA C/C K K K C/C K K C/C*4','This is the last charm on the menu, so take your time. Clear beads are easiest to see on a dark cloth.','You beaded the whole menu!']
 ];
 const parse=s=>s.split('/').map(r=>r.trim().split(/\s+/).flatMap(t=>{const m=t.match(/^([A-Z]+)\*(\d+)$/);return m?Array(+m[2]).fill(m[1]):[t]}));
-const cordFor=t=>t<=46?'40 in (100 cm)':t<=60?'48 in (120 cm)':'60 in (150 cm)';
+const cordFor=()=>'60 inches (150 cm)';
 const CH=D.map(([no,name,level,time,f,b,tip,yay])=>{
   const front=parse(f),back=parse(b),counts={};
   for(const r of front.concat(back))for(const x of r)counts[x]=(counts[x]||0)+1;
@@ -362,7 +362,7 @@ function setupScene(c,sub,fx){
     s+=ringAt(20,52)+label(20,96,'key ring','middle');
     s+=`<circle cx="115" cy="52" r="20" fill="#FFE98A" stroke="#E2C455" stroke-width="2"/><circle cx="115" cy="52" r="9" fill="#FFF8EE" stroke="#E2C455"/>`+label(115,96,'masking tape','middle');
     for(let k=0;k<3;k++)s+=`<ellipse cx="258" cy="${52-k*4}" rx="${34-k*7}" ry="${16-k*3}" fill="none" stroke="${k%2?PINK:BLUE}" stroke-width="4"/>`;
-    s+=label(258,96,c.cord+' of cord','middle');
+    s+=label(258,96,'60 inches','middle')+label(258,112,'(150 cm) of cord','middle');
     c.cols.forEach((b,k)=>{const x=k%2?170:0,y=124+Math.floor(k/2)*46;s+=`<g${fx==='setup'?` class="fade" style="animation-delay:${k*.08}s"`:''}>`+bead(b,x+9,y-5,false)+bead(b,x,y,false)+`</g>`+label(x+48,y+22,`${c.counts[b]} ${NAME[b].toLowerCase()} (${b})`,'start');});
   }else if(sub===1){
     const y=170;

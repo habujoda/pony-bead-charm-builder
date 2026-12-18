@@ -189,7 +189,7 @@ const CH=D.map(([no,name,level,time,f,b,tip,yay])=>{
   const front=parse(f),back=parse(b),counts={};
   for(const r of front.concat(back))for(const x of r)counts[x]=(counts[x]||0)+1;
   const total=Object.values(counts).reduce((a,b)=>a+b,0);
-  return {no,name,level,time,front,back,tip,yay,counts,total,cord:cordFor(total),sec:Math.floor((no-1)/8),cp:10+2*no,sp:11+2*no,cols:ORDER.filter(c=>counts[c])};
+  return {no,name,level,time,front,back,tip,yay,counts,total,cord:cordFor(total),sec:Math.floor((no-1)/8),cp:8+2*no,sp:9+2*no,cols:ORDER.filter(c=>counts[c])};
 });
 const byNo=n=>CH[n-1];
 const nm=c=>NAME[c].toLowerCase();
@@ -420,7 +420,7 @@ function menu(){
   app.innerHTML=s;
 }
 function chartTable(c){
-  if(S.hide)return `<details><summary>The chart</summary><p>The colors are hidden. Read Row by Row from your book, page ${c.cp}.</p></details>`;
+  if(S.hide)return `<details><summary>The chart</summary><p>The colors are hidden. Read Row by Row from your book, page ${c.sp}.</p></details>`;
   const cur=S.step>=1&&S.step<=2*c.front.length?rowAt(c,S.step):null;
   const rows=c.front.map((f,i)=>{
     const cell=(side,r)=>{const k=2*i+(side==='back'?1:0)+1;const cls=cur&&cur.i===i&&cur.side===side?'now':(S.step>k||S.v==='done'?'ok':'');

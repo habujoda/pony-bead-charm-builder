@@ -448,7 +448,7 @@ function build(){
       ['Tape it down','Tape the ring to the table with masking tape so it stays put.','I taped it, start Row 1','Blue end on the left, pink end on the right. Now you are ready for Row 1.']];
     const [t,line,btn,cp]=SET[sb];cap=cp;
     panel=`${head(`Get ready ${sb+1} of 5`,'set')}<h2>${c.name}: ${t}</h2>
-${sb===0?`<div class="facts"><div><small>Level</small><b>${c.level}</b></div><div><small>Time</small><b>${c.time}</b></div><div><small>Cord</small><b>${c.cord}</b></div><div><small>Beads</small><b>${c.total}</b></div></div>`:''}
+${sb===0?`<div class="facts"><div><small>Level</small><b>${c.level}</b></div><div><small>Time</small><b>${c.time}</b></div><div><small>Cord</small><b>${c.cord.replace(' (','<br>(')}</b></div><div><small>Beads</small><b>${c.total}</b></div></div>`:''}
 <p class="say">${line}</p>
 ${sb===0?`<div><h3 style="font-size:20px;margin-bottom:8px">Shopping list</h3><div class="shop">${c.cols.map(b=>`<span>${sw(b,'sw')}${c.counts[b]} ${NAME[b]} (${b})</span>`).join('')}</div></div>
 <p class="tip"><b>Becky's tip:</b> ${c.tip}</p>`:''}

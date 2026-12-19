@@ -115,8 +115,14 @@ td.ok{background:var(--mint)}
 .dock .say{font-weight:600}
 .hand{fill:#F6CBA6;stroke:#B9805A;stroke-width:1.6;stroke-linejoin:round}
 .handline{fill:none;stroke:#B9805A;stroke-width:1.3;stroke-linecap:round}
-.handpull{animation:hp 2.4s ease-out forwards}
-@keyframes hp{0%{transform:translateY(54px)}40%{transform:translateY(0);opacity:1}78%{transform:translateY(-2px);opacity:1}100%{transform:translateY(-4px);opacity:0}}
+.handpull{animation:hp 3s ease-in-out forwards}
+.handpull .hl{animation:hinl 3s ease-out}
+.handpull .hr{animation:hinr 3s ease-out}
+@keyframes hinl{0%{transform:translateX(-22px)}14%,100%{transform:translateX(0)}}
+@keyframes hinr{0%{transform:translateX(22px)}14%,100%{transform:translateX(0)}}
+.pull2{animation:pl2 3s ease-in-out}
+@keyframes pl2{0%,42%{transform:translateY(50px)}74%,100%{transform:translateY(0)}}
+@keyframes hp{0%{transform:translateY(50px);opacity:0}12%{transform:translateY(50px);opacity:1}28%{transform:translateY(53px)}42%{transform:translateY(50px)}74%{transform:translateY(0);opacity:1}90%{transform:translateY(0);opacity:1}100%{transform:translateY(-2px);opacity:0}}
 .tapeon{animation:ta .6s ease-out}
 @keyframes ta{from{transform:translateY(-30px);opacity:0}}
 .peel{animation:pe 1s ease-in forwards}
@@ -303,7 +309,7 @@ function stage(o){
   }
   for(let i=0;i<nFront;i++){
     const isNew=o.fx==='pull'&&!o.flip&&newest===2*i;
-    s+=rowG(mir(c[infront][i]),ry(i),false,0,isNew?'pull':'');
+    s+=rowG(mir(c[infront][i]),ry(i),false,0,isNew?'pull2':'');
     if(isNew){const r=c.front[i],y=ry(i)+BH/2;s+=hands(rx0(r.length)-30,y+4,rx0(r.length)+r.length*BW+26,y+4,'handpull');}
   }
   // tails
@@ -341,7 +347,7 @@ function stage(o){
       // back row pulled snug, still in view under its front row
       const y=ry(cur.i)+RH+4;
       s+=`<rect x="${rx0(r.length)-8}" y="${y-8}" width="${r.length*BW+16}" height="${BH+12}" rx="14" fill="var(--glow)"/>`;
-      s+=rowG(r,y,false,0,o.fx==='pullb'?'pull':'');
+      s+=rowG(r,y,false,0,o.fx==='pullb'?'pull2':'');
       if(o.fx==='pullb')s+=hands(rx0(r.length)-30,y+BH/2+4,rx0(r.length)+r.length*BW+26,y+BH/2+4,'handpull');
       const [l2,r2]=endsOf(r,y);
       s+=`<path d="M${L[0]} ${L[1]} Q ${L[0]-16} ${y} ${r2[0]} ${r2[1]+3}" fill="none" stroke="${lc}" stroke-width="4" opacity=".55"/>`;
@@ -383,7 +389,7 @@ function hand(x,y,dir){
   return `<g transform="translate(${x} ${y}) scale(${dir} 1)"><path class="hand" d="M-6 -12 C 4 -16, 18 -14, 22 -6 C 25 2, 22 14, 12 17 C 4 19, -6 17, -9 10 C -12 3, -12 -8, -6 -12 Z"/><path class="handline" d="M2 -9 C 6 -5, 6 4, 2 9 M9 -10 C 13 -5, 13 5, 9 11 M15 -8 C 19 -3, 19 6, 15 11"/><path class="hand" d="M-9 2 C -16 -2, -18 -10, -11 -13 C -5 -15, 0 -9, -2 -3 Z"/><path class="hand" d="M18 -2 C 26 -6, 34 -4, 40 0 C 34 6, 26 8, 18 5 Z"/></g>`;
 }
 function hands(xl,yl,xr,yr,cls){
-  return `<g class="${cls}" style="transform-box:view-box">${hand(xl,yl,-1)}${hand(xr,yr,1)}</g>`;
+  return `<g class="${cls}" style="transform-box:view-box"><g class="hl">${hand(xl,yl,-1)}</g><g class="hr">${hand(xr,yr,1)}</g></g>`;
 }
 function scissors(x,y){
   return `<g transform="translate(${x} ${y})"><path d="M0 0 L26 -10 M0 0 L26 10" stroke="#8a8f98" stroke-width="4" stroke-linecap="round"/><circle cx="-8" cy="-7" r="6" fill="none" stroke="var(--pinkd)" stroke-width="3.5"/><circle cx="-8" cy="7" r="6" fill="none" stroke="var(--pinkd)" stroke-width="3.5"/></g>`;
@@ -475,12 +481,12 @@ function build(){
   }else if(S.step===0){
     const sb=S.sub||0;
     const SET=[
-      ['Get your things',`You need ${c.cord} of cord, a key ring, masking tape and ${c.total} beads: ${c.cols.map(b=>`${c.counts[b]} ${NAME[b].toLowerCase()} (${b})`).join(', ')}.`,'I have everything','Here is everything you need for this charm.'],
-      ['Cut your cord',`Cut ${c.cord} of cord.`,'I cut my cord','In the pictures one half of the cord is blue and the other half is pink. Yours can be any color.'],
-      ['Fold it in half','Fold your cord in half.','I folded it','Hold the two ends together. The fold is the middle of the cord.'],
+      ['Get your things',`You need ${c.cord} of cord, a key ring, masking tape and ${c.total} beads: ${c.cols.map(b=>`${c.counts[b]} ${NAME[b].toLowerCase()} (${b})`).join(', ')}.`,'I have everything',''],
+      ['Cut your cord',`Cut ${c.cord} of cord.`,'I cut my cord',''],
+      ['Fold it in half','Fold your cord in half.','I folded it',''],
       ['Loop it on','Loop it onto the key ring.','It is on the ring','The fold goes through the ring, then both ends go through the fold. Pull it snug.'],
-      ['Tape it down','Tape the ring to the table with masking tape so it stays put.','I taped it, start Row 1','Blue end on the left, pink end on the right. Now you are ready for Row 1.']];
-    const [t,line,btn,cp]=SET[sb];cap=cp;
+      ['Tape it down','Tape the ring to the table with masking tape so it stays put.','I taped it, start Row 1','']];
+    const [t,line,btn,cp]=SET[sb];cap=cp||'\u200b';
     panel=`${head(`Get ready ${sb+1} of 5`,'set')}<h2>${c.name}: ${t}</h2>
 ${sb===0?`<div class="facts"><div><small>Level</small><b>${c.level}</b></div><div><small>Time</small><b>${c.time}</b></div><div><small>Cord</small><b>${c.cord.replace(' (','<br>(')}</b></div><div><small>Beads</small><b>${c.total}</b></div></div>`:''}
 ${sb===0?`<div><h3 style="font-size:20px;margin-bottom:8px">Shopping list</h3><div class="shop">${c.cols.map(b=>`<span>${sw(b,'sw')}${c.counts[b]} ${NAME[b]} (${b})</span>`).join('')}</div></div>
@@ -518,8 +524,8 @@ ${sb===0?`<div><h3 style="font-size:20px;margin-bottom:8px">Shopping list</h3><d
     panel=`${head(`Row ${i+1} of ${n} · ${word}`,side)}${flash}<h2>Row ${i+1} ${side}</h2><div class="dock"><p class="say">${say}</p>
 <div class="slots"><span class="lab">${word}:</span>${slots}</div>
 ${threading?`<div class="pal">${c.cols.map(b=>`<button class="pb" data-a="bead" data-b="${b}">${sw(b)}<span>${NAME[b]} (${b})</span></button>`).join('')}</div>`:''}
-${btn||threading?`<div class="acts">${btn}${threading?`<button class="chip" data-a="undo"${S.got.length?'':' disabled'}>Undo</button>`:''}</div>`:''}</div>
-<div class="acts">${threading?`<button class="chip" data-a="fill">Fill it in, I used real beads</button>`:''}<button class="chip" data-a="chk" aria-pressed="${S.chk}">Check my row</button><button class="chip" data-a="prev">Back a step</button></div>
+<div class="acts">${btn}${threading?`<button class="chip" data-a="undo"${S.got.length?'':' disabled'}>Undo</button><button class="chip" data-a="prev">Back a step</button>`:''}</div></div>
+<div class="acts">${threading?`<button class="chip" data-a="fill">Fill it in, I used real beads</button>`:''}<button class="chip" data-a="chk" aria-pressed="${S.chk}">Check my row</button>${threading?'':'<button class="chip" data-a="prev">Back a step</button>'}</div>
 ${S.chk?`<p class="check">Row ${i+1} ${side}, left to right: ${r.map(b=>NAME[b]).join(', ')}. That's ${r.length} bead${r.length>1?'s':''}: ${tally(r)}. The front and back of a row always have the same number of beads.</p>`:''}
 <label class="tog"><input type="checkbox" id="hide" data-a="hide"${S.hide?' checked':''}> Hide the colors so I read them from my book</label>
 ${chartTable(c)}`;
@@ -527,7 +533,7 @@ ${chartTable(c)}`;
   const pct=done?100:Math.round(100*S.step/(T-1));
   app.innerHTML=`<header class="top"><div class="wrap"><button class="chip" data-a="menu">All charms</button><div><h1>${c.name}</h1><div class="meta">No. ${pad(c.no)} · ${c.level} · chart on page ${c.cp}, steps on page ${c.sp}</div></div>
 <div class="acts" style="margin-left:auto"><button class="chip" data-a="flip" aria-pressed="${S.flip}">Turn it around</button><button class="chip" data-a="restart" id="restart">Start over</button></div><div class="bar"><i style="width:${pct}%"></i></div></div></header>
-<div class="wrap build"><div class="stage">${!done&&S.step===0&&(S.sub||0)<3?setupScene(c,S.sub||0,fx):stage({c,h,cur,fin:!done&&S.step===T-1?(S.sub||0):null,done,flip:S.flip,fx,hide:S.hide,tape:!(S.step===0&&S.sub===3),hl:S.step===0?(S.sub===3?'ring':S.sub===4?'tape':''):''})}<p class="cap" id="msg" aria-live="polite">${S.flip?'You are looking at the back of the charm.':(S.flash&&isPhone()?S.flash:cap)||'The newest row glows. Back rows peek out behind the front rows.'}</p></div><div class="panel">${panel}</div></div>${scrolled?'':'<div class="downarrow" id="downarrow" aria-hidden="true">&#8595; Scroll down</div>'}`;
+<div class="wrap build"><div class="stage">${!done&&S.step===0&&(S.sub||0)<3?setupScene(c,S.sub||0,fx):stage({c,h,cur,fin:!done&&S.step===T-1?(S.sub||0):null,done,flip:S.flip,fx,hide:S.hide,tape:!(S.step===0&&S.sub===3),hl:S.step===0?(S.sub===3?'ring':S.sub===4?'tape':''):''})}<p class="cap" id="msg" aria-live="polite"${cap==='\u200b'&&!S.flip&&!(S.flash&&isPhone())?' style="display:none"':''}>${S.flip?'You are looking at the back of the charm.':(S.flash&&isPhone()?S.flash:cap)||'The newest row glows. Back rows peek out behind the front rows.'}</p></div><div class="panel">${panel}</div></div>${scrolled?'':'<div class="downarrow" id="downarrow" aria-hidden="true">&#8595; Scroll down</div>'}`;
   fx='';wrong=-1;cap='';
   fitDock();
 }

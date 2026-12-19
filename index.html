@@ -116,11 +116,9 @@ td.ok{background:var(--mint)}
 .hand{fill:#F6CBA6;stroke:#B9805A;stroke-width:1.6;stroke-linejoin:round}
 .handline{fill:none;stroke:#B9805A;stroke-width:1.3;stroke-linecap:round}
 .handpull{animation:hp 1.5s ease-out forwards}
-.pull2{animation:pl2 1.5s ease-out}
-.lblin{animation:lbi 1.5s ease-in-out}
-@keyframes lbi{0%,50%{opacity:0}75%,100%{opacity:1}}
-@keyframes pl2{0%{transform:translateY(54px)}55%,100%{transform:translateY(0)}}
 @keyframes hp{0%{transform:translateY(54px)}55%{transform:translateY(0);opacity:1}100%{transform:translateY(-4px);opacity:0}}
+.handwait{animation:hw 1.2s ease-in-out infinite}
+@keyframes hw{50%{transform:translateY(-6px)}}
 .tapeon{animation:ta .6s ease-out}
 @keyframes ta{from{transform:translateY(-30px);opacity:0}}
 .peel{animation:pe 1s ease-in forwards}
@@ -266,8 +264,7 @@ function stage(o){
   const c=o.c,n=c.front.length,h=o.h;
   const nf=Math.ceil(h/2),nb=Math.floor(h/2);
   const fullH=TOP+n*RH+(o.done?40:160);
-  let H=(o.done||o.flip||o.fin!=null)?fullH:Math.min(fullH,(nf>0?ry(nf-1)+BH/2:64)+156);
-  if(o.cur&&o.cur.ph==='pulled'&&!o.flip)H=Math.max(H,ry(o.cur.i)+212); // room for the long ends and hands at the pull-up
+  const H=(o.done||o.flip||o.fin!=null)?fullH:Math.min(fullH,(nf>0?ry(nf-1)+BH/2:64)+156);
   let s=`<svg viewBox="-20 0 360 ${H}" role="img" aria-label="${c.name} charm so far">`;
   // ring and tape
   s+=`<circle cx="${X}" cy="36" r="17" fill="none" stroke="#C9952B" stroke-width="6"/><circle cx="${X}" cy="36" r="17" fill="none" stroke="#F2CD6B" stroke-width="2.5"/>`;
@@ -308,7 +305,8 @@ function stage(o){
   }
   for(let i=0;i<nFront;i++){
     const isNew=o.fx==='pull'&&!o.flip&&newest===2*i;
-    s+=rowG(mir(c[infront][i]),ry(i),false,0,isNew?'pull2':'');
+    s+=rowG(mir(c[infront][i]),ry(i),false,0,isNew?'pull':'');
+    if(isNew){const r=c.front[i],y=ry(i)+BH/2;s+=hands(rx0(r.length)-30,y+4,rx0(r.length)+r.length*BW+26,y+4,'handpull');}
   }
   // tails
   let swapped=h%2===1; // after odd halves, pink is on the left
@@ -345,18 +343,16 @@ function stage(o){
       // back row pulled snug, still in view under its front row
       const y=ry(cur.i)+RH+4;
       s+=`<rect x="${rx0(r.length)-8}" y="${y-8}" width="${r.length*BW+16}" height="${BH+12}" rx="14" fill="var(--glow)"/>`;
-      s+=rowG(r,y,false,0,o.fx==='pullb'?'pull2':'');
+      s+=rowG(r,y,false,0,o.fx==='pullb'?'pull':'');
+      if(o.fx==='pullb')s+=hands(rx0(r.length)-30,y+BH/2+4,rx0(r.length)+r.length*BW+26,y+BH/2+4,'handpull');
       const [l2,r2]=endsOf(r,y);
       s+=`<path d="M${L[0]} ${L[1]} Q ${L[0]-16} ${y} ${r2[0]} ${r2[1]+3}" fill="none" stroke="${lc}" stroke-width="4" opacity=".55"/>`;
-      if(o.fx==='pullb')s+=gripPull(l2,r2,rc,lc,96)+`<g class="lblin">`+label(Math.min(l2[0]-22,X-46),l2[1]+112,'left end','middle')+label(Math.max(r2[0]+22,X+46),r2[1]+112,'right end','middle')+'</g>';
-      else{s+=tail(l2[0],l2[1],-1,rc,70)+tail(r2[0],r2[1],1,lc,70);
-      s+=label(Math.min(l2[0]-22,X-46),l2[1]+86,'left end','middle')+label(Math.max(r2[0]+22,X+46),r2[1]+86,'right end','middle');}
+      s+=tail(l2[0],l2[1],-1,rc,70)+tail(r2[0],r2[1],1,lc,70);
+      s+=label(Math.min(l2[0]-22,X-46),l2[1]+86,'left end','middle')+label(Math.max(r2[0]+22,X+46),r2[1]+86,'right end','middle');
       const ax=r2[0]+30;
-      if(o.fx==='pullb')s+='<g class="lblin">';
       s+=`<path d="M${X+30} ${y+BH+22} C ${ax+30} ${y+BH+20}, ${ax+34} ${y-30}, ${ax} ${ry(cur.i)+6}" fill="none" stroke="var(--ink)" stroke-width="3" stroke-dasharray="6 5"/>`;
       s+=`<path d="M${ax} ${ry(cur.i)+2} l-4 11 l10 -3 z" fill="var(--ink)"/>`;
       s+=ax+140<338?label(ax+42,ry(cur.i)+BH+14,'tuck it behind','start'):label(338,ry(cur.i)-10,'tuck it behind','end');
-      if(o.fx==='pullb')s+='</g>';
     }else{
       const got=cur.ph==='thread'?cur.got:r;
       const ly=L[1]+66,gap=BW+5,lx0=X-(r.length*gap)/2;
@@ -366,7 +362,8 @@ function stage(o){
         s+=`<path d="M${L[0]} ${L[1]} C ${L[0]-14} ${L[1]+30}, ${lx0-34} ${cy-4}, ${lx0-4} ${cy-4} L ${lx1+14} ${cy-4}" fill="none" stroke="${lc}" stroke-width="5" stroke-linecap="round"/>`;
         if(cur.ph==='pushed'){
           s+=`<path${o.fx==='push'?' class="draw" pathLength="1"':''} d="M${R[0]} ${R[1]} C ${R[0]+20} ${R[1]+30}, ${lx1+44} ${cy+4}, ${lx1+8} ${cy+4} L ${lx0-26} ${cy+4}" fill="none" stroke="${rc}" stroke-width="5" stroke-linecap="round"/>`+arrowHead(lx0-30,cy+4,-1,rc);
-          s+=label(X,ly+BH+28,'right end goes through from the right','middle');
+          s+=`<g class="handwait" style="transform-box:view-box">${hand(lx0-34,cy+4,-1)}${hand(lx1+18,cy-4,1)}</g>`;
+          s+=label(X,ly+BH+34,'hold both ends and pull up','middle');
         }else{
           const tx=Math.max(R[0]+14,lxe+30);
           s+=`<path d="M${R[0]} ${R[1]} C ${R[0]+12} ${R[1]+30}, ${tx} ${ly-14}, ${tx} ${ly+BH+34}" fill="none" stroke="${rc}" stroke-width="5" stroke-linecap="round"/>`;
@@ -375,9 +372,9 @@ function stage(o){
         for(let k=got.length;k<r.length&&cur.ph==='thread';k++)s+=`<rect x="${lx0+k*gap}" y="${ly}" width="${BW-2}" height="${BH-2}" rx="11" fill="none" stroke="var(--soft)" stroke-width="1.4" stroke-dasharray="4 3" opacity=".7"/>`;
         got.forEach((b,k)=>{const nb=o.fx==='bead'&&k===got.length-1;s+=(nb?'<g class="drop">':'')+bead(b,lx0+k*gap,ly,false)+(nb?'</g>':'')});
       }else{
-        s+=o.fx==='pull'?gripPull(L,R,lc,rc,96):tail(L[0],L[1],-1,lc,96)+tail(R[0],R[1],1,rc,96);
-        const tlx=Math.min(L[0]-24,X-46);s+=(o.fx==='pull'?'<g class="lblin">':'')+`<text x="${tlx}" y="${L[1]+114}" text-anchor="middle" font-size="13" font-weight="800" font-family="Nunito,sans-serif" fill="var(--pinkd)">left end<tspan x="${tlx}" dy="16">thread here</tspan></text>`;
-        s+=label(Math.max(R[0]+24,X+46),R[1]+114,'right end','middle')+(o.fx==='pull'?'</g>':'');
+        s+=tail(L[0],L[1],-1,lc,96)+tail(R[0],R[1],1,rc,96);
+        const tlx=Math.min(L[0]-24,X-46);s+=`<text x="${tlx}" y="${L[1]+114}" text-anchor="middle" font-size="13" font-weight="800" font-family="Nunito,sans-serif" fill="var(--pinkd)">left end<tspan x="${tlx}" dy="16">thread here</tspan></text>`;
+        s+=label(Math.max(R[0]+24,X+46),R[1]+114,'right end','middle');
       }
     }
   }
@@ -387,10 +384,6 @@ function stage(o){
 // a simple cartoon fist gripping a cord end at (x,y); dir -1 = left hand, 1 = right hand
 function hand(x,y,dir){
   return `<g transform="translate(${x} ${y}) scale(${dir} 1)"><path class="hand" d="M-6 -12 C 4 -16, 18 -14, 22 -6 C 25 2, 22 14, 12 17 C 4 19, -6 17, -9 10 C -12 3, -12 -8, -6 -12 Z"/><path class="handline" d="M2 -9 C 6 -5, 6 4, 2 9 M9 -10 C 13 -5, 13 5, 9 11 M15 -8 C 19 -3, 19 6, 15 11"/><path class="hand" d="M-9 2 C -16 -2, -18 -10, -11 -13 C -5 -15, 0 -9, -2 -3 Z"/><path class="hand" d="M18 -2 C 26 -6, 34 -4, 40 0 C 34 6, 26 8, 18 5 Z"/></g>`;
-}
-// both long ends hang down; the hands hold both ends right beside the row and pull up with it
-function gripPull(L,R,lc,rc,len){
-  return `<g class="pull2">${tail(L[0],L[1],-1,lc,len)}${tail(R[0],R[1],1,rc,len)}</g>`+hands(L[0]-29,L[1]+4,R[0]+27,R[1]+4,'handpull');
 }
 function hands(xl,yl,xr,yr,cls){
   return `<g class="${cls}" style="transform-box:view-box">${hand(xl,yl,-1)}${hand(xr,yr,1)}</g>`;

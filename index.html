@@ -111,6 +111,14 @@ td.ok{background:var(--mint)}
 .draw{stroke-dasharray:1;animation:dw .8s ease-in-out}
 @keyframes dw{from{stroke-dashoffset:1}}
 .pull{animation:pl .6s ease-out}
+.dock{display:flex;flex-direction:column;gap:14px}
+.dock .say{font-weight:600}
+.hand{fill:#F6CBA6;stroke:#B9805A;stroke-width:1.6;stroke-linejoin:round}
+.handline{fill:none;stroke:#B9805A;stroke-width:1.3;stroke-linecap:round}
+.handpull{animation:hp 1.5s ease-out forwards}
+@keyframes hp{0%{transform:translateY(54px)}55%{transform:translateY(0);opacity:1}100%{transform:translateY(-4px);opacity:0}}
+.handwait{animation:hw 1.2s ease-in-out infinite}
+@keyframes hw{50%{transform:translateY(-6px)}}
 .tapeon{animation:ta .6s ease-out}
 @keyframes ta{from{transform:translateY(-30px);opacity:0}}
 .peel{animation:pe 1s ease-in forwards}
@@ -127,7 +135,25 @@ ol.fin li.ok::after{content:" ✓";color:var(--mintd,#2f9b78)}
 .downarrow{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:5;display:none;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;background:var(--pink);color:#fff;font-weight:800;font-size:17px;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.25);animation:bob 1.1s ease-in-out infinite;pointer-events:none}
 @keyframes bob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,8px)}}
 @media(max-width:860px){.downarrow{display:inline-flex}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:860px){
+.stage{position:static;padding:4px 8px}
+.stage svg{max-height:none;height:max(170px,calc(100dvh - var(--dock,300px) - var(--cap,46px) - 22px));width:100%}
+.stage .cap{margin:0 0 4px;font-size:13.5px;line-height:1.35}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);padding:12px max(14px,4vw) calc(12px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;box-shadow:0 -6px 18px rgba(0,0,0,.18);gap:9px;max-height:64dvh;overflow-y:auto}
+.dock .say{font-size:17px;line-height:1.35}
+.dock .slots{padding:6px 8px;gap:5px;background:var(--tint)}
+.dock .sl{width:32px;height:40px}
+.dock .pal{display:flex;flex-wrap:wrap;gap:6px}
+.dock .pb{flex:1 1 auto;min-width:74px;min-height:46px;font-size:13px;padding:4px 8px 4px 6px;gap:6px}
+.dock .go{min-height:52px;font-size:20px;width:100%}
+.dock .acts{flex-wrap:nowrap}
+.dock .acts .chip{flex:none}
+.build{padding-bottom:calc(var(--dock,300px) + 24px)}
+.panel .flash{display:none}
+.downarrow{display:none!important}
+}
+@media(max-width:860px) and (max-height:620px){.dock{gap:7px;padding-top:9px;padding-bottom:calc(9px + env(safe-area-inset-bottom))}.dock .say{font-size:15px;line-height:1.3}.dock .pb{min-height:40px;font-size:12.5px}.dock .sl{width:28px;height:34px}.dock .go{min-height:46px;font-size:18px}.dock .slots{padding:4px 8px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.handpull{opacity:0}}
 </style>
 </head>
 <body>
@@ -237,7 +263,8 @@ const arrowHead=(x,y,dir,col)=>`<path d="M${x} ${y} l${-dir*10} -6 v12 z" fill="
 function stage(o){
   const c=o.c,n=c.front.length,h=o.h;
   const nf=Math.ceil(h/2),nb=Math.floor(h/2);
-  const H=TOP+n*RH+(o.done?40:160);
+  const fullH=TOP+n*RH+(o.done?40:160);
+  const H=(o.done||o.flip||o.fin!=null)?fullH:Math.min(fullH,(nf>0?ry(nf-1)+BH/2:64)+156);
   let s=`<svg viewBox="-20 0 360 ${H}" role="img" aria-label="${c.name} charm so far">`;
   // ring and tape
   s+=`<circle cx="${X}" cy="36" r="17" fill="none" stroke="#C9952B" stroke-width="6"/><circle cx="${X}" cy="36" r="17" fill="none" stroke="#F2CD6B" stroke-width="2.5"/>`;
@@ -279,6 +306,7 @@ function stage(o){
   for(let i=0;i<nFront;i++){
     const isNew=o.fx==='pull'&&!o.flip&&newest===2*i;
     s+=rowG(mir(c[infront][i]),ry(i),false,0,isNew?'pull':'');
+    if(isNew){const r=c.front[i],y=ry(i)+BH/2;s+=hands(rx0(r.length)-30,y+4,rx0(r.length)+r.length*BW+26,y+4,'handpull');}
   }
   // tails
   let swapped=h%2===1; // after odd halves, pink is on the left
@@ -316,6 +344,7 @@ function stage(o){
       const y=ry(cur.i)+RH+4;
       s+=`<rect x="${rx0(r.length)-8}" y="${y-8}" width="${r.length*BW+16}" height="${BH+12}" rx="14" fill="var(--glow)"/>`;
       s+=rowG(r,y,false,0,o.fx==='pullb'?'pull':'');
+      if(o.fx==='pullb')s+=hands(rx0(r.length)-30,y+BH/2+4,rx0(r.length)+r.length*BW+26,y+BH/2+4,'handpull');
       const [l2,r2]=endsOf(r,y);
       s+=`<path d="M${L[0]} ${L[1]} Q ${L[0]-16} ${y} ${r2[0]} ${r2[1]+3}" fill="none" stroke="${lc}" stroke-width="4" opacity=".55"/>`;
       s+=tail(l2[0],l2[1],-1,rc,70)+tail(r2[0],r2[1],1,lc,70);
@@ -333,7 +362,8 @@ function stage(o){
         s+=`<path d="M${L[0]} ${L[1]} C ${L[0]-14} ${L[1]+30}, ${lx0-34} ${cy-4}, ${lx0-4} ${cy-4} L ${lx1+14} ${cy-4}" fill="none" stroke="${lc}" stroke-width="5" stroke-linecap="round"/>`;
         if(cur.ph==='pushed'){
           s+=`<path${o.fx==='push'?' class="draw" pathLength="1"':''} d="M${R[0]} ${R[1]} C ${R[0]+20} ${R[1]+30}, ${lx1+44} ${cy+4}, ${lx1+8} ${cy+4} L ${lx0-26} ${cy+4}" fill="none" stroke="${rc}" stroke-width="5" stroke-linecap="round"/>`+arrowHead(lx0-30,cy+4,-1,rc);
-          s+=label(X,ly+BH+28,'right end goes through from the right','middle');
+          s+=`<g class="handwait" style="transform-box:view-box">${hand(lx0-34,cy+4,-1)}${hand(lx1+18,cy-4,1)}</g>`;
+          s+=label(X,ly+BH+34,'hold both ends and pull up','middle');
         }else{
           const tx=Math.max(R[0]+14,lxe+30);
           s+=`<path d="M${R[0]} ${R[1]} C ${R[0]+12} ${R[1]+30}, ${tx} ${ly-14}, ${tx} ${ly+BH+34}" fill="none" stroke="${rc}" stroke-width="5" stroke-linecap="round"/>`;
@@ -350,6 +380,13 @@ function stage(o){
   }
   if(o.flip)s+=label(X,H-10,'Back view, so left and right are swapped','middle');
   return s+'</svg>';
+}
+// a simple cartoon fist gripping a cord end at (x,y); dir -1 = left hand, 1 = right hand
+function hand(x,y,dir){
+  return `<g transform="translate(${x} ${y}) scale(${dir} 1)"><path class="hand" d="M-6 -12 C 4 -16, 18 -14, 22 -6 C 25 2, 22 14, 12 17 C 4 19, -6 17, -9 10 C -12 3, -12 -8, -6 -12 Z"/><path class="handline" d="M2 -9 C 6 -5, 6 4, 2 9 M9 -10 C 13 -5, 13 5, 9 11 M15 -8 C 19 -3, 19 6, 15 11"/><path class="hand" d="M-9 2 C -16 -2, -18 -10, -11 -13 C -5 -15, 0 -9, -2 -3 Z"/><path class="hand" d="M18 -2 C 26 -6, 34 -4, 40 0 C 34 6, 26 8, 18 5 Z"/></g>`;
+}
+function hands(xl,yl,xr,yr,cls){
+  return `<g class="${cls}" style="transform-box:view-box">${hand(xl,yl,-1)}${hand(xr,yr,1)}</g>`;
 }
 function scissors(x,y){
   return `<g transform="translate(${x} ${y})"><path d="M0 0 L26 -10 M0 0 L26 10" stroke="#8a8f98" stroke-width="4" stroke-linecap="round"/><circle cx="-8" cy="-7" r="6" fill="none" stroke="var(--pinkd)" stroke-width="3.5"/><circle cx="-8" cy="7" r="6" fill="none" stroke="var(--pinkd)" stroke-width="3.5"/></g>`;
@@ -436,8 +473,8 @@ function build(){
   const head=(pill,cls)=>`<div><span class="pill ${cls}">${pill}</span><span class="stepno">Step ${Math.min(S.step+1,T)} of ${T}</span></div>`;
   const flash=S.flash?`<p class="flash">${S.flash}</p>`:'';
   if(done){
-    panel=`<div><span class="pill set">Finished</span></div><h2>You made the ${c.name}!</h2><p class="say">${c.yay} Clip it on a bag, a zipper or your keys.</p>
-<div class="acts"><button class="go" data-a="menu">Make another charm</button><button class="chip" data-a="again">Make it again</button></div>${chartTable(c)}`;
+    panel=`<div><span class="pill set">Finished</span></div><h2>You made the ${c.name}!</h2><div class="dock"><p class="say">${c.yay} Clip it on a bag, a zipper or your keys.</p>
+<div class="acts"><button class="go" data-a="menu">Make another charm</button></div></div><div class="acts"><button class="chip" data-a="again">Make it again</button></div>${chartTable(c)}`;
   }else if(S.step===0){
     const sb=S.sub||0;
     const SET=[
@@ -449,15 +486,14 @@ function build(){
     const [t,line,btn,cp]=SET[sb];cap=cp;
     panel=`${head(`Get ready ${sb+1} of 5`,'set')}<h2>${c.name}: ${t}</h2>
 ${sb===0?`<div class="facts"><div><small>Level</small><b>${c.level}</b></div><div><small>Time</small><b>${c.time}</b></div><div><small>Cord</small><b>${c.cord.replace(' (','<br>(')}</b></div><div><small>Beads</small><b>${c.total}</b></div></div>`:''}
-<p class="say">${line}</p>
 ${sb===0?`<div><h3 style="font-size:20px;margin-bottom:8px">Shopping list</h3><div class="shop">${c.cols.map(b=>`<span>${sw(b,'sw')}${c.counts[b]} ${NAME[b]} (${b})</span>`).join('')}</div></div>
 <p class="tip"><b>Becky's tip:</b> ${c.tip}</p>`:''}
-<div class="acts"><button class="go" data-a="next">${btn}</button>${sb>0?'<button class="chip" data-a="prev">Back a step</button>':''}</div>${chartTable(c)}`;
+<div class="dock"><p class="say">${line}</p><div class="acts"><button class="go" data-a="next">${btn}</button></div></div>${sb>0?'<div class="acts"><button class="chip" data-a="prev">Back a step</button></div>':''}${chartTable(c)}`;
   }else if(S.step===T-1){
     const sb=S.sub||0,FL=['After the last back row, knot each end on its own side.','Ask an adult for a tiny dot of clear glue on each knot.','Trim both ends to 1/4 inch and tuck them in.','Peel the tape off your key ring.'],FB=['I tied both knots','The glue is on','I trimmed the ends','My charm is finished'];
     cap=['Wrap each end around the cord at its side of the last row and tie it twice, snug against the end bead.','Let the glue dry before you trim.','Tuck both short ends in so they hide.','Peel the tape off and your charm is free!'][sb];
     panel=`${head(`Finishing ${sb+1} of 4`,'set')}${flash}<h2>Finishing</h2><ol class="fin">${FL.map((l,k)=>`<li class="${k===sb?'now':k<sb?'ok':''}">${l}</li>`).join('')}</ol>
-<div class="acts"><button class="go" data-a="finish">${FB[sb]}</button><button class="chip" data-a="prev">Back a step</button></div>${chartTable(c)}`;
+<div class="dock"><p class="say">${FL[sb]}</p><div class="acts"><button class="go" data-a="finish">${FB[sb]}</button></div></div><div class="acts"><button class="chip" data-a="prev">Back a step</button></div>${chartTable(c)}`;
   }else{
     const {i,side,r}=rowAt(c,S.step);
     cur={i,side,got:S.got,ph:S.ph};
@@ -482,10 +518,11 @@ ${sb===0?`<div><h3 style="font-size:20px;margin-bottom:8px">Shopping list</h3><d
     }).join('');
     const threading=S.ph==='thread'&&!full;
     cap=threading?(S.got.length?`${S.got.length} of ${r.length} beads on the left end. Keep tapping.`:'Tap the beads in chart order, left to right. Watch them slide onto the cord.'):S.ph==='thread'?'All the beads are on. The dotted beads above show where this row will sit.':S.ph==='pushed'?'The right end is through the beads. Pull snug to slide the row into place.':'The back row sits below its front row. Tuck it behind.';
-    panel=`${head(`Row ${i+1} of ${n} · ${word}`,side)}${flash}<h2>Row ${i+1} ${side}</h2><p class="say">${say}</p>
+    panel=`${head(`Row ${i+1} of ${n} · ${word}`,side)}${flash}<h2>Row ${i+1} ${side}</h2><div class="dock"><p class="say">${say}</p>
 <div class="slots"><span class="lab">${word}:</span>${slots}</div>
 ${threading?`<div class="pal">${c.cols.map(b=>`<button class="pb" data-a="bead" data-b="${b}">${sw(b)}<span>${NAME[b]} (${b})</span></button>`).join('')}</div>`:''}
-<div class="acts">${btn}${threading?`<button class="chip" data-a="undo"${S.got.length?'':' disabled'}>Undo</button><button class="chip" data-a="fill">Fill it in, I used real beads</button>`:''}<button class="chip" data-a="chk" aria-pressed="${S.chk}">Check my row</button><button class="chip" data-a="prev">Back a step</button></div>
+${btn||threading?`<div class="acts">${btn}${threading?`<button class="chip" data-a="undo"${S.got.length?'':' disabled'}>Undo</button>`:''}</div>`:''}</div>
+<div class="acts">${threading?`<button class="chip" data-a="fill">Fill it in, I used real beads</button>`:''}<button class="chip" data-a="chk" aria-pressed="${S.chk}">Check my row</button><button class="chip" data-a="prev">Back a step</button></div>
 ${S.chk?`<p class="check">Row ${i+1} ${side}, left to right: ${r.map(b=>NAME[b]).join(', ')}. That's ${r.length} bead${r.length>1?'s':''}: ${tally(r)}. The front and back of a row always have the same number of beads.</p>`:''}
 <label class="tog"><input type="checkbox" id="hide" data-a="hide"${S.hide?' checked':''}> Hide the colors so I read them from my book</label>
 ${chartTable(c)}`;
@@ -493,17 +530,26 @@ ${chartTable(c)}`;
   const pct=done?100:Math.round(100*S.step/(T-1));
   app.innerHTML=`<header class="top"><div class="wrap"><button class="chip" data-a="menu">All charms</button><div><h1>${c.name}</h1><div class="meta">No. ${pad(c.no)} · ${c.level} · chart on page ${c.cp}, steps on page ${c.sp}</div></div>
 <div class="acts" style="margin-left:auto"><button class="chip" data-a="flip" aria-pressed="${S.flip}">Turn it around</button><button class="chip" data-a="restart" id="restart">Start over</button></div><div class="bar"><i style="width:${pct}%"></i></div></div></header>
-<div class="wrap build"><div class="stage">${!done&&S.step===0&&(S.sub||0)<3?setupScene(c,S.sub||0,fx):stage({c,h,cur,fin:!done&&S.step===T-1?(S.sub||0):null,done,flip:S.flip,fx,hide:S.hide,tape:!(S.step===0&&S.sub===3),hl:S.step===0?(S.sub===3?'ring':S.sub===4?'tape':''):''})}<p class="cap" id="msg" aria-live="polite">${S.flip?'You are looking at the back of the charm.':cap||'The newest row glows. Back rows peek out behind the front rows.'}</p></div><div class="panel">${panel}</div></div>${scrolled?'':'<div class="downarrow" id="downarrow" aria-hidden="true">&#8595; Scroll down</div>'}`;
+<div class="wrap build"><div class="stage">${!done&&S.step===0&&(S.sub||0)<3?setupScene(c,S.sub||0,fx):stage({c,h,cur,fin:!done&&S.step===T-1?(S.sub||0):null,done,flip:S.flip,fx,hide:S.hide,tape:!(S.step===0&&S.sub===3),hl:S.step===0?(S.sub===3?'ring':S.sub===4?'tape':''):''})}<p class="cap" id="msg" aria-live="polite">${S.flip?'You are looking at the back of the charm.':(S.flash&&isPhone()?S.flash:cap)||'The newest row glows. Back rows peek out behind the front rows.'}</p></div><div class="panel">${panel}</div></div>${scrolled?'':'<div class="downarrow" id="downarrow" aria-hidden="true">&#8595; Scroll down</div>'}`;
   fx='';wrong=-1;cap='';
+  fitDock();
 }
+function isPhone(){try{return matchMedia('(max-width:860px)').matches}catch(e){return false}}
+function fitDock(){
+  const r=document.documentElement.style,d=document.querySelector('.dock'),m=document.getElementById('msg');
+  if(!d||!isPhone()){r.removeProperty('--dock');return}
+  r.setProperty('--dock',d.offsetHeight+'px');if(m)r.setProperty('--cap',(m.offsetHeight+6)+'px');
+}
+addEventListener('resize',()=>{if(S.v!=='menu')fitDock()});
+function toStage(){const st=document.querySelector('.stage');if(!st||!isPhone()){scrollTo(0,0);return}scrollTo(0,st.getBoundingClientRect().top+scrollY);}
 function render(){(S.v==='menu'?menu:build)();save();}
 
 /* ---------- actions ---------- */
 function say(t,bad){const m=document.getElementById('msg');if(m){m.textContent=t;m.className='cap'+(bad?' bad':'')}}
 let restartArmed=0;
 const A={
-  open(n){fx='setup';S={...S,v:'build',no:+n,step:0,sub:0,ph:'thread',got:[],chk:false,flip:false,flash:''};render();scrollTo(0,0)},
-  resume(){S.v='build';render();scrollTo(0,0)},
+  open(n){fx='setup';S={...S,v:'build',no:+n,step:0,sub:0,ph:'thread',got:[],chk:false,flip:false,flash:''};render();toStage()},
+  resume(){S.v='build';render();toStage()},
   menu(){if(S.v==='done')S.step=0;S.v='menu';render();scrollTo(0,0)},
   again(){A.open(S.no)},
   next(){if(S.step===0&&(S.sub||0)<4){S.sub=(S.sub||0)+1;fx=S.sub===4?'tape':'setup';render();return}S.step++;S.sub=0;S.ph='thread';S.got=[];S.chk=false;S.flash='';render()},
@@ -526,7 +572,7 @@ const A={
   tuck(){const c=byNo(S.no),{i}=rowAt(c,S.step),n=c.front.length;fx='tuck';
     S.flash=i+1<n?`Row ${i+1} is done! Next, Row ${i+2} front, threaded onto the end on your left.`:`Row ${n} is done! That was the last row.`;A.next2();},
   next2(){S.step++;S.sub=0;S.ph='thread';S.got=[];S.chk=false;render()},
-  finish(){if((S.sub||0)<3){S.sub=(S.sub||0)+1;fx='fin';S.flash='';render();return}S.done[S.no]=true;S.v='done';S.flash='';render();scrollTo(0,0)},
+  finish(){if((S.sub||0)<3){S.sub=(S.sub||0)+1;fx='fin';S.flash='';render();return}S.done[S.no]=true;S.v='done';S.flash='';render();toStage()},
   flip(){S.flip=!S.flip;render()},
   chk(){S.chk=!S.chk;render()},
   hide(){S.hide=!S.hide;render()},
@@ -539,8 +585,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{if(e.target.id==='hide')A.hide()});
 addEventListener('scroll',()=>{if(scrollY>30&&!scrolled){scrolled=true;const d=document.getElementById('downarrow');if(d)d.remove();}},{passive:true});
-function slideToSteps(){try{if(!matchMedia('(max-width:860px)').matches)return;}catch(e){return}const p=document.querySelector('.panel'),st=document.querySelector('.stage');if(!p||!st)return;
-  const y=p.getBoundingClientRect().top+scrollY-st.getBoundingClientRect().height-50;if(y>30)setTimeout(()=>scrollTo({top:y,behavior:'smooth'}),700);}
+function slideToSteps(){if(!isPhone())return;setTimeout(()=>{const st=document.querySelector('.stage');if(st)scrollTo({top:st.getBoundingClientRect().top+scrollY,behavior:'smooth'})},400);}
 function start(d){
   const saved=d&&d.v?d:load();
   if(saved&&saved.v&&byNo(saved.no))S={...S,...saved,done:saved.done||{}};
